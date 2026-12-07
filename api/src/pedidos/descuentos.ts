@@ -1,3 +1,9 @@
+const MINIMO_UNIDADES_MAYORISTA = 10;
+const PORCENTAJE_DESCUENTO_MAYORISTA = 0.1;
+const SIN_DESCUENTO = 0;
+const ENVIO_GRATIS_DESDE = 50000;
+const COSTO_ENVIO_ESTANDAR = 3500;
+
 export interface PedidoParaEnvio {
   items: readonly { productoId: number; cantidad: number }[];
   total: number;
@@ -14,7 +20,10 @@ export function calcularDescuento(cantidad: number): number {
   if (!Number.isInteger(cantidad) || cantidad < 1) {
     throw new RangeError('Cantidad inválida');
   }
-  const aux = cantidad >= 10 ? 0.1 : 0;
+  const aux =
+    cantidad >= MINIMO_UNIDADES_MAYORISTA
+      ? PORCENTAJE_DESCUENTO_MAYORISTA
+      : SIN_DESCUENTO;
   return aux;
 }
 
@@ -24,10 +33,10 @@ export function calcularDescuento(cantidad: number): number {
  */
 export function calcularCostoEnvio(p: PedidoParaEnvio): number | null {
   if (p.items.length > 0) {
-    if (p.total > 50000) {
+    if (p.total > ENVIO_GRATIS_DESDE) {
       return 0;
     } else {
-      return 3500;
+      return COSTO_ENVIO_ESTANDAR;
     }
   } else {
     return null;
