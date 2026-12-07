@@ -85,16 +85,17 @@ export function crearPedido(
 }
 
 /**
- * Cambia el estado de un pedido siguiendo únicamente el orden recibido -> preparado -> entregado.
+ * Cambia el estado de un pedido siguiendo únicamente el orden recibido -> preparado -> entregado
+ * y verificando que el pedido pertenezca a la cooperativa autenticada (OWASP A01).
  */
 export function cambiarEstadoPedido(
   repo: RepositorioPedidosMemoria,
   pedidoId: number,
   nuevoEstado: EstadoPedido,
-  _cooperativaAutenticadaId: number,
+  cooperativaAutenticadaId: number,
 ): PedidoGuardado {
   const pedido = repo.obtenerPedido(pedidoId);
-  if (!pedido) {
+  if (!pedido || pedido.cooperativaId !== cooperativaAutenticadaId) {
     throw new ErrorDominio(404, 'Pedido no encontrado');
   }
 

@@ -157,4 +157,28 @@ describe('PATCH /pedidos/:id/estado', () => {
     expect(res.status).toBe(404);
     expect(res.body).toEqual({ error: 'Pedido no encontrado' });
   });
+
+  it('devuelve 401 si falta la cabecera de cooperativa autenticada', async () => {
+    const { app } = crearAppPedidos([], [pedidoInicial]);
+
+    const res = await request(app)
+      .patch('/pedidos/1/estado')
+      .send({ estado: 'preparado' });
+
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({ error: 'Cooperativa no autenticada' });
+  });
+
+  it('OWASP A01: rechaza con 404 si una cooperativa intenta modificar un pedido de otra cooperativa', async () => {
+    const { app, repoPedidos } = crearAppPedidos([], [pedidoInicial]);
+
+    const res = await request(app)
+      .patch('/pedidos/1/estado')
+      .set('x-cooperativa-id', '2')
+      .send({ estado: 'preparado' });
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: 'Pedido no encontrado' });
+    expect(repoPedidos.obtenerPedido(1)?.estado).toBe('recibido');
+  });
 });
